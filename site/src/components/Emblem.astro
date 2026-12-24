@@ -1,0 +1,15 @@
+---
+/** 사진이 없을 때 방 이름 위에 다는 작은 선 그림 */
+interface Props {
+  name: 'library' | 'atelier' | 'guestbook' | 'concierge';
+}
+const { name } = Astro.props;
+---
+<svg class="emblem" viewBox="0 0 80 100" width="80" height="100" aria-hidden="true">
+  <path d="M6 99V40a34 34 0 0 1 68 0v59Z" />
+  <path class="faint" d="M11 99V40a29 29 0 0 1 58 0v59Z" />
+  {name === 'library' && <path d="M22 78h36M26 78V50h7v28M33 78V44h6v34M39 78V53h7v25M47.5 77.5 43 51l6-1 5 27" />}
+  {name === 'atelier' && <path d="M27 78h26l-3-22H30ZM34 56c0-10-5-13-7-20M40 56V32M46 56c1-9 5-12 8-18M40 32c-3-4-2-8 0-11c2 3 3 7 0 11" />}
+  {name === 'guestbook' && <path d="M18 74c8-4 16-4 22 0c6-4 14-4 22 0V50c-8-4-16-4-22 0c-6-4-14-4-22 0ZM40 50v24M46 62 60 32l3 1.5-13 30-4.5 3Z" />}
+  {name === 'concierge' && <path d="M20 74h40M23 69h34M25 69a15 17 0 0 1 30 0M40 52v-6M36.5 46h7" />}
+</svg>

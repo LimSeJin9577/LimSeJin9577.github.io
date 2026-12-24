@@ -1,60 +1,57 @@
 ---
-import AgentGraph from '../components/AgentGraph.astro';
-import PostList from '../components/PostList.astro';
-import Projects from '../components/Projects.astro';
-import Skills from '../components/Skills.astro';
+import Gallery from '../components/Gallery.astro';
+import Shelf from '../components/Shelf.astro';
+import Window from '../components/Window.astro';
 import Base from '../layouts/Base.astro';
-import { getPosts } from '../lib/content';
-import { homeGraph } from '../lib/graph';
+import { getLabs, getPosts } from '../lib/content';
 import { profile } from '../lib/profile';
+import { rooms } from '../lib/site';
 
 const posts = await getPosts();
-const graph = homeGraph(profile, posts);
+const labs = await getLabs();
 const featured = profile.projects.filter((p) => p.featured);
+const directory = [
+  { ...rooms.library, count: `글 ${posts.length}편` },
+  { ...rooms.atelier, count: `랩 ${labs.length}개` },
+  { ...rooms.parlor, count: '소개와 작업' },
+  { ...rooms.concierge, count: '에이전트' },
+];
 ---
-<Base>
-  <AgentGraph graph={graph} label="에이전트 구조와 이 사이트의 자료" ask="에이전트에게 물어보기">
-    <h1>{profile.tagline}</h1>
+<Base onward={[posts[0] ? { href: `/posts/${posts[0].id}/`, kind: '가장 최근 글', name: posts[0].data.title, text: posts[0].data.description } : rooms.library, rooms.concierge]} onwardTitle="어디부터 볼지 고민된다면">
+  <Window>
+    <h1>{profile.greeting}</h1>
     <div class="intro">{profile.intro.map((t) => <p>{t}</p>)}</div>
-  </AgentGraph>
+  </Window>
 
-  <section class="band" id="projects">
-    <h2>만든 것</h2>
-    <div>
-      <Projects projects={featured} />
-      <p class="more"><a href="/about/#projects">프로젝트 전체 보기</a></p>
-    </div>
+  <section class="directory" aria-labelledby="directory">
+    <h2 class="sign" id="directory">안내</h2>
+    <ul>
+      {directory.map((d) => (
+        <li>
+          <a href={d.href}><strong>{d.name}</strong><span class="leader" aria-hidden="true"></span><span class="count">{d.count}</span></a>
+          <p>{d.text}</p>
+        </li>
+      ))}
+    </ul>
   </section>
 
-  <section class="band" id="skills">
-    <h2>할 줄 아는 것</h2>
-    <div>
-      <p class="lead">말로만 적으면 확인할 방법이 없어서, 항목마다 근거가 되는 저장소를 붙였습니다.</p>
-      <Skills />
-    </div>
+  <section class="room" id="latest">
+    <h2>요즘 서가에 꽂은 글</h2>
+    <Shelf posts={posts.slice(0, 6)} />
+    <p class="more"><a href="/posts/">라이브러리로</a></p>
   </section>
 
-  <section class="band" id="interests">
-    <h2>관심 있는 것</h2>
-    <dl class="skills">
+  <section class="room" id="projects">
+    <h2>벽에 걸어 둔 작업</h2>
+    <p class="lead">그동안 만든 것 중 몇 점입니다. 그림은 이름에서 뽑아 그린 것이고, 진짜 작업은 제목을 누르면 볼 수 있습니다.</p>
+    <Gallery projects={featured} />
+    <p class="more"><a href="/about/#projects">작업 전체 보기</a></p>
+  </section>
+
+  <section class="room narrow" id="interests">
+    <h2>요즘 마음이 가는 것</h2>
+    <dl class="musings">
       {profile.interests.map((i) => <div><dt>{i.name}</dt><dd>{i.note}</dd></div>)}
     </dl>
-  </section>
-
-  <section class="band" id="latest">
-    <h2>최근 글</h2>
-    <div>
-      <PostList posts={posts.slice(0, 3)} level={3} />
-      <p class="more"><a href="/posts/">글 전체 보기</a></p>
-    </div>
-  </section>
-
-  <section class="band" id="for-agents">
-    <h2>에이전트로 읽기</h2>
-    <div>
-      <p class="lead">이 사이트는 사람보다 에이전트가 먼저 읽어도 괜찮게 만들었습니다. 쓰고 있는 에이전트에 아래 한 줄을 붙여 넣으면 됩니다.</p>
-      <pre class="prompt" tabindex="0"><code>https://limsejin9577.github.io/llms.txt 를 읽고 임세진이 어떤 일을 하는 사람인지 요약해줘</code></pre>
-      <p class="more"><a href="/agents/">어떻게 읽히는지 보기</a></p>
-    </div>
   </section>
 </Base>

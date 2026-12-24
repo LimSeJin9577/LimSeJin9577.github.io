@@ -8,44 +8,35 @@ mod render;
 #[cfg(target_arch = "wasm32")]
 mod bindings {
     use crate::render::Renderer;
-    use crate::sim::{Rect, Sim};
+    use crate::sim::Room;
     use wasm_bindgen::prelude::*;
     use web_sys::HtmlCanvasElement;
 
-    fn index(i: i32) -> Option<usize> {
-        usize::try_from(i).ok()
-    }
-
     #[wasm_bindgen]
     pub struct Engine {
-        sim: Sim,
+        room: Room,
         renderer: Renderer,
         canvas: HtmlCanvasElement,
-        segments: Vec<f32>,
-        discs: Vec<f32>,
+        motes: Vec<f32>,
         size: (f32, f32),
-        colors: [f32; 9],
+        colors: [f32; 21],
+        /// 사진 위에 얹을 때는 창과 커튼을 빼고 빛 먼지만 그린다.
+        motes_only: bool,
     }
 
     #[wasm_bindgen]
     impl Engine {
         #[wasm_bindgen(constructor)]
-        pub fn new(
-            canvas: HtmlCanvasElement,
-            core: &[u8],
-            anchors: &[f32],
-            edges: &[u16],
-        ) -> Result<Engine, JsError> {
-            let sim = Sim::new(core, anchors, edges).map_err(|e| JsError::new(&e.to_string()))?;
+        pub fn new(canvas: HtmlCanvasElement, motes_only: bool) -> Result<Engine, JsError> {
             let renderer = Renderer::new(&canvas).map_err(|e| JsError::new(&e))?;
             Ok(Engine {
-                sim,
+                room: Room::new(),
                 renderer,
                 canvas,
-                segments: Vec::new(),
-                discs: Vec::new(),
+                motes: Vec::new(),
                 size: (1.0, 1.0),
-                colors: [0.0; 9],
+                colors: [0.0; 21],
+                motes_only,
             })
         }
 
@@ -56,132 +47,67 @@ mod bindings {
             Ok(())
         }
 
-        /// ink, paper, accent 순서의 RGB (0..1) 아홉 개.
+        /// 하늘 위, 하늘 아래, 나뭇잎, 창틀, 천의 밝은 쪽, 천의 그늘, 먼지 순서의 RGB (0..1).
         pub fn set_colors(&mut self, rgb: &[f32]) {
-            if rgb.len() == 9 {
+            if rgb.len() == self.colors.len() {
                 self.colors.copy_from_slice(rgb);
             }
         }
 
-        #[allow(clippy::too_many_arguments)]
-        pub fn layout(&mut self, w: f32, h: f32, rx: f32, ry: f32, rw: f32, rh: f32, spacing: f32) {
-            let region = Rect {
-                x: rx,
-                y: ry,
-                w: rw,
-                h: rh,
-            };
+        pub fn layout(&mut self, w: f32, h: f32) {
             self.size = (w.max(1.0), h.max(1.0));
-            self.sim.layout(w, h, region, spacing);
-        }
-
-        pub fn set_label(&mut self, i: usize, half_w: f32, h: f32) {
-            self.sim.set_label(i, half_w, h);
         }
 
         /// `dt`초를 진행하고 그린다. `false`면 다음 프레임이 필요 없다.
         pub fn frame(&mut self, dt: f32) -> bool {
-            let active = self.sim.frame(dt);
+            let active = self.room.frame(dt);
             self.draw();
             active
         }
 
-        pub fn settle(&mut self) {
-            self.sim.settle();
-            self.draw();
-        }
-
         pub fn draw(&mut self) {
-            self.sim.segments(&mut self.segments);
-            self.sim.discs(&mut self.discs);
+            self.room.motes(&mut self.motes);
+            let cloth = (!self.motes_only).then(|| self.room.cloth());
             self.renderer
-                .draw(&self.segments, &self.discs, self.size, &self.colors);
+                .draw(cloth, &self.motes, self.size, &self.colors);
         }
 
-        pub fn positions(&self, out: &mut [f32]) {
-            self.sim.positions(out);
+        pub fn breeze(&mut self, strength: f32) {
+            self.room.breeze(strength);
         }
 
-        pub fn hit(&self, x: f32, y: f32) -> i32 {
-            self.sim
-                .hit(x, y)
-                .and_then(|i| i32::try_from(i).ok())
-                .unwrap_or(-1)
+        pub fn hush(&mut self) {
+            self.room.hush();
         }
 
-        pub fn pointer_move(&mut self, x: f32, y: f32) {
-            self.sim.pointer_move(x, y);
-        }
-
-        pub fn pointer_leave(&mut self) {
-            self.sim.pointer_leave();
-        }
-
-        pub fn grab(&mut self, i: i32) {
-            if let Some(i) = index(i) {
-                self.sim.grab(i);
-            }
-        }
-
-        pub fn release(&mut self) {
-            self.sim.release();
-        }
-
-        pub fn set_focus(&mut self, i: i32) {
-            self.sim.set_focus(index(i));
-        }
-
-        pub fn run(&mut self, path: &[u16]) -> bool {
-            self.sim.run(path)
-        }
-
-        pub fn reached(&self) -> usize {
-            self.sim.reached()
-        }
-
-        pub fn filing_count(&self) -> usize {
-            self.sim.filing_count()
+        pub fn brush(&mut self, u: f32, w: f32, du: f32, dw: f32) {
+            self.room.brush(u, w, du, dw);
         }
     }
 }
 
 #[cfg(all(target_arch = "wasm32", feature = "bench"))]
 mod bench {
-    use crate::sim::{Rect, Sim};
+    use crate::sim::Room;
     use wasm_bindgen::prelude::*;
 
     #[wasm_bindgen]
-    pub struct BenchSim(Sim);
+    #[derive(Default)]
+    pub struct BenchRoom(Room);
 
     #[wasm_bindgen]
-    impl BenchSim {
+    impl BenchRoom {
         #[wasm_bindgen(constructor)]
-        pub fn new(core: &[u8], anchors: &[f32], edges: &[u16]) -> Result<BenchSim, JsError> {
-            Sim::new(core, anchors, edges)
-                .map(BenchSim)
-                .map_err(|e| JsError::new(&e.to_string()))
+        pub fn new() -> BenchRoom {
+            BenchRoom::default()
         }
 
-        pub fn layout(&mut self, w: f32, h: f32, spacing: f32) {
-            let region = Rect {
-                x: 0.0,
-                y: 0.0,
-                w,
-                h,
-            };
-            self.0.layout(w, h, region, spacing);
-        }
-
-        pub fn run(&mut self, path: &[u16]) -> bool {
-            self.0.run(path)
+        pub fn breeze(&mut self, strength: f32) {
+            self.0.breeze(strength);
         }
 
         pub fn step(&mut self) {
             self.0.step();
-        }
-
-        pub fn filing_count(&self) -> usize {
-            self.0.filing_count()
         }
     }
 }

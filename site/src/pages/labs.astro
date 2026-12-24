@@ -1,19 +1,20 @@
 ---
 import Lab from '../components/Lab.astro';
+import RoomHead from '../components/RoomHead.astro';
 import Base from '../layouts/Base.astro';
 import { formatDate, getLabs, isoDate } from '../lib/content';
+import { rooms } from '../lib/site';
 const labs = await getLabs();
 ---
-<Base title="랩" description="글로 쓰기 애매한 것들을 직접 만져볼 수 있게 만든 작은 실험입니다.">
-  <header class="page-head">
-    <h1>랩</h1>
-    <p>글로 쓰기 애매한 것들을 직접 만져볼 수 있게 만들었습니다. 각각 사이트와 분리된 샌드박스 안에서 돕니다.</p>
-  </header>
-  {labs.length === 0 && <p class="band solo">아직 올린 랩이 없습니다.</p>}
+<Base title="랩" description="글로 쓰기 애매한 것들을 직접 만져볼 수 있게 만든 작은 실험입니다." onward={[rooms.library, rooms.concierge]}>
+  <RoomHead scene="atelier" room="아틀리에" title="랩">
+    <p>글로 쓰기 애매한 것은 직접 만져볼 수 있게 만들어 둡니다. 하나씩 사이트와 분리된 공간에서 돌아가니 마음껏 건드려도 됩니다.</p>
+  </RoomHead>
+  {labs.length === 0 && <p class="room narrow">아직 올려 둔 것이 없습니다.</p>}
   {labs.map((lab) => (
-    <section class="lab-entry" id={lab.id}>
+    <section class="room" id={lab.id}>
       <h2>{lab.data.title}{lab.data.draft && <span class="draft">초안</span>}</h2>
-      <p class="meta"><time datetime={isoDate(lab.data.date)}>{formatDate(lab.data.date)}</time></p>
+      <p class="meta centered"><time datetime={isoDate(lab.data.date)}>{formatDate(lab.data.date)}</time></p>
       <Lab id={lab.id} />
     </section>
   ))}

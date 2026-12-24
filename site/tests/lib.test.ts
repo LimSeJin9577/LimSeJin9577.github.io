@@ -6,7 +6,8 @@ import { layoutFlow } from '../src/lib/flow.ts';
 import { hardenLab } from '../src/lib/labs.ts';
 import { toPlainMarkdown } from '../src/lib/markdown.ts';
 import { parseProfile } from '../src/lib/profile-schema.ts';
-import { Simulation } from '../src/scripts/graph/fallback.ts';
+import { print } from '../src/lib/print.ts';
+import { Room } from '../src/scripts/window/fallback.ts';
 
 const yaml = readFileSync(new URL('../src/data/profile.yaml', import.meta.url), 'utf8');
 
@@ -80,17 +81,18 @@ test('그림: 없는 노드를 이으면 빌드가 멈춘다', () => {
   assert.throws(() => layoutFlow(nodes, [['a', 'b']]), /"a", "b"/);
 });
 
-test('Canvas 대체 구현: 모든 단계를 지나고 스스로 멈춘다', () => {
-  const sim = new Simulation(
-    Uint8Array.of(1, 1, 0),
-    Float32Array.of(0.1, 0.5, 0.5, 0.5, 0.9, 0.5),
-    Uint16Array.of(0, 1, 1, 2),
-  );
-  sim.layout(600, 400, 50, 50, 500, 300, 24);
-  assert.equal(sim.run(Uint16Array.of(0, 9)), false);
-  assert.equal(sim.run(Uint16Array.of(0, 1, 2)), true);
+test('Canvas 대체 구현: 바람이 지나가면 스스로 멈춘다', () => {
+  const room = new Room();
+  assert.equal(room.active(), false);
+  room.breeze(1);
   let frames = 0;
-  while (sim.advance(1 / 60) && frames < 5000) frames += 1;
-  assert.equal(sim.reached(), 3);
-  assert.ok(frames < 5000, '멈추지 않음');
+  while (room.advance(1 / 60) && frames < 5000) frames += 1;
+  assert.ok(frames > 600 && frames < 3000, `${frames}프레임`);
+  room.brush(Number.NaN, 0, 1, 1);
+  assert.equal(room.active(), false);
+});
+
+test('판화: 같은 이름은 언제나 같은 그림이다', () => {
+  assert.deepEqual(print('lego', 0), print('lego', 0));
+  for (let i = 0; i < 8; i++) for (const s of print(`p${i}`, i)) assert.doesNotMatch(s.d, /NaN|undefined/);
 });

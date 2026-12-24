@@ -1,0 +1,21 @@
+---
+import { print } from '../lib/print';
+import type { Profile } from '../lib/profile';
+interface Props {
+  projects: Profile['projects'];
+}
+const { projects } = Astro.props;
+---
+<ul class="gallery">
+  {projects.map((p, i) => (
+    <li>
+      <div class="picture">
+        <svg viewBox="0 0 200 250" aria-hidden="true">
+          {print(p.id, i).map((s) => <path class={`ink-${s.tone}`} d={s.d} />)}
+        </svg>
+      </div>
+      <h3>{p.url ? <a href={p.url} rel="noopener noreferrer">{p.name}</a> : p.name}</h3>
+      <p>{p.summary}</p>
+    </li>
+  ))}
+</ul>

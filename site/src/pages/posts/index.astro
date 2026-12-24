@@ -1,15 +1,16 @@
 ---
 import PostList from '../../components/PostList.astro';
+import RoomHead from '../../components/RoomHead.astro';
 import Base from '../../layouts/Base.astro';
 import { getPosts } from '../../lib/content';
+import { rooms } from '../../lib/site';
 const posts = await getPosts();
 ---
-<Base title="글" description="에이전트 시스템과 이 사이트를 만들면서 정리한 글입니다.">
-  <header class="page-head">
-    <h1>글</h1>
-    <p>공부하면서 정리한 것들입니다. 읽는 것보다 보는 게 빠른 내용은 움직이는 그림으로 그렸습니다.</p>
-  </header>
-  <section class="band solo">
+<Base title="글" description="에이전트 시스템과 이 사이트를 만들면서 정리한 글입니다." onward={[rooms.atelier, rooms.parlor]}>
+  <RoomHead scene="library" room="라이브러리" title="글">
+    <p>공부하면서 정리한 것들입니다. 말보다 그림이 빠른 대목에는 천천히 움직이는 그림을 넣었습니다.</p>
+  </RoomHead>
+  <section class="room narrow">
     <PostList posts={posts} />
     <p class="more"><a href="/rss.xml">RSS로 받아보기</a></p>
   </section>

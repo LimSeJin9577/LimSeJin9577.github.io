@@ -20,15 +20,16 @@ for (const entry of readdirSync(join(root, 'src'), { recursive: true, withFileTy
 }
 const text = [...chars].sort().join('');
 
-const ibm = join(root, 'node_modules/@ibm');
+const modules = join(root, 'node_modules');
 const fonts = [
-  { from: 'plex-sans-kr/fonts/complete/woff2/hinted/IBMPlexSansKR-Regular.woff2', to: 'sans-400.woff2', text },
-  { from: 'plex-sans-kr/fonts/complete/woff2/hinted/IBMPlexSansKR-SemiBold.woff2', to: 'sans-600.woff2', text },
-  { from: 'plex-mono/fonts/complete/woff2/IBMPlexMono-Regular.woff2', to: 'mono-400.woff2', text: `${ascii}·…→←│├└─×` },
+  { from: '@expo-google-fonts/gowun-batang/400Regular/GowunBatang_400Regular.ttf', to: 'serif-400.woff2', text },
+  { from: '@expo-google-fonts/gowun-batang/700Bold/GowunBatang_700Bold.ttf', to: 'serif-700.woff2', text },
+  { from: '@expo-google-fonts/gowun-dodum/400Regular/GowunDodum_400Regular.ttf', to: 'sans-400.woff2', text },
+  { from: '@ibm/plex-mono/fonts/complete/woff2/IBMPlexMono-Regular.woff2', to: 'mono-400.woff2', text: `${ascii}·…→←│├└─×` },
 ];
 mkdirSync(out, { recursive: true });
 for (const f of fonts) {
-  const subset = await subsetFont(readFileSync(join(ibm, f.from)), f.text, { targetFormat: 'woff2' });
+  const subset = await subsetFont(readFileSync(join(modules, f.from)), f.text, { targetFormat: 'woff2' });
   writeFileSync(join(out, f.to), subset);
   console.log(`[fonts] ${f.to} ${(subset.length / 1024).toFixed(1)} KB`);
 }

@@ -7,6 +7,7 @@ import Flow from '../../components/Flow.astro';
 import Lab from '../../components/Lab.astro';
 import Scrolly from '../../components/Scrolly.astro';
 import Step from '../../components/Step.astro';
+import { rooms, type Room } from '../../lib/site';
 import Base from '../../layouts/Base.astro';
 import { formatDate, getPosts, isoDate, readingMinutes, type Post } from '../../lib/content';
 
@@ -24,30 +25,35 @@ interface Props {
   older?: Post;
 }
 const { post, newer, older } = Astro.props;
+const toRoom = (p: Post, kind: string): Room => ({ href: `/posts/${p.id}/`, kind, name: p.data.title, text: p.data.description });
+// 다음에 읽을 글이 없으면 다른 방을 권한다.
+const onward: Room[] = [
+  ...(older ? [toRoom(older, '다음에 읽을 글')] : []),
+  ...(newer ? [toRoom(newer, '더 최근 글')] : []),
+  rooms.atelier,
+  rooms.concierge,
+].slice(0, 2);
 const { Content } = await render(post);
 const { title, description, date, updated, tags, draft } = post.data;
 const markdown = `/posts/${post.id}.md`;
 // 글에서 import 없이 바로 쓸 수 있는 컴포넌트
 const components = { Bars, Callout, Flow, Lab, Scrolly, Step };
 ---
-<Base title={title} description={description} type="article" markdown={draft ? undefined : markdown}>
+<Base title={title} description={description} type="article" markdown={draft ? undefined : markdown} onward={onward} onwardTitle="조금 더 머무르신다면">
   <div class="progress" aria-hidden="true"></div>
   <article class="post">
-    <header class="page-head">
+    <header class="post-head">
+      <p class="sign"><a href="/posts/">라이브러리</a></p>
       <h1>{title}{draft && <span class="draft">초안</span>}</h1>
       <p>{description}</p>
       <p class="meta">
         <time datetime={isoDate(date)}>{formatDate(date)}</time>
         {updated && <> · <time datetime={isoDate(updated)}>{formatDate(updated)}</time> 고침</>}
-        · {readingMinutes(post.body ?? '')}분
+        <> · {readingMinutes(post.body ?? '')}분</>
         {tags.length > 0 && <> · {tags.join(', ')}</>}
         {!draft && <> · <a href={markdown}>마크다운 원문</a></>}
       </p>
     </header>
     <div class="prose"><Content components={components} /></div>
   </article>
-  <nav class="siblings" aria-label="다른 글">
-    {older && <a href={`/posts/${older.id}/`} rel="prev"><span>이전 글</span>{older.data.title}</a>}
-    {newer && <a href={`/posts/${newer.id}/`} rel="next"><span>다음 글</span>{newer.data.title}</a>}
-  </nav>
 </Base>

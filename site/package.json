@@ -8,7 +8,7 @@
     "node": ">=22.23.4"
   },
   "scripts": {
-    "generate": "node scripts/build-fonts.ts && node scripts/build-engine.ts",
+    "generate": "node scripts/build-fonts.ts && node scripts/photos.ts && node scripts/build-engine.ts",
     "dev": "npm run generate && astro dev",
     "build": "npm run generate && astro build && node scripts/check-dist.ts",
     "preview": "astro preview",
@@ -16,24 +16,28 @@
     "test": "node --test \"tests/**/*.test.ts\"",
     "test:engine": "cd engine && cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings && cargo clippy --locked --target wasm32-unknown-unknown --all-features -- -D warnings && cargo test --locked",
     "bench": "node scripts/build-engine.ts --bench && node scripts/bench.ts",
-    "new:post": "node scripts/new-post.ts"
+    "new:post": "node scripts/new-post.ts",
+    "test:browser": "node tests/browser.ts"
   },
   "dependencies": {
     "@astrojs/mdx": "8.2.1",
     "@astrojs/rss": "4.0.20",
     "@astrojs/sitemap": "3.7.8",
     "astro": "7.5.3",
+    "sharp": "0.35.6",
     "shiki": "4.8.2",
     "yaml": "2.9.1"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
+    "@expo-google-fonts/gowun-batang": "0.4.1",
+    "@expo-google-fonts/gowun-dodum": "0.4.1",
     "@ibm/plex-mono": "2.5.0",
-    "@ibm/plex-sans-kr": "1.1.0",
     "@types/mdast": "4.0.4",
     "@types/node": "22.20.8",
     "binaryen": "134.0.0",
     "mdast-util-mdx-jsx": "3.2.2",
+    "playwright": "1.66.1",
     "remark-gfm": "4.0.1",
     "remark-mdx": "3.1.1",
     "remark-parse": "11.0.0",

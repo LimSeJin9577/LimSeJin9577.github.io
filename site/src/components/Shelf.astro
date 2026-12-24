@@ -1,0 +1,19 @@
+---
+import { formatDate, isoDate, type Post } from '../lib/content';
+interface Props {
+  posts: Post[];
+}
+const { posts } = Astro.props;
+const covers = ['sage', 'wine', 'walnut', 'sand'];
+---
+<ul class="shelf">
+  {posts.map((p, i) => (
+    <li>
+      <a class={`book ${covers[i % covers.length]}`} href={`/posts/${p.id}/`}>
+        <h3>{p.data.title}</h3>
+        <time datetime={isoDate(p.data.date)}>{formatDate(p.data.date)}</time>
+      </a>
+      <p>{p.data.description}</p>
+    </li>
+  ))}
+</ul>

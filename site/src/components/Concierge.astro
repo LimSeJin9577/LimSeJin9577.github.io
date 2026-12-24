@@ -1,0 +1,35 @@
+---
+import { edges, nodes, type Question } from '../lib/concierge';
+import FlowSvg from './FlowSvg.astro';
+interface Props {
+  questions: Question[];
+}
+const { questions } = Astro.props;
+---
+<concierge-desk class="desk">
+  <div class="asks" role="group" aria-label="질문 고르기">
+    {questions.map((q, i) => <button type="button" data-ask={i} aria-pressed={i === 0 ? 'true' : 'false'}>{q.ask}</button>)}
+  </div>
+  <div class="letter">
+    <div class="replies">
+      {questions.map((q, i) => (
+        <ol data-reply={i} hidden={i !== 0}>
+          {q.steps.map((s) => (
+            <li data-on data-focus={s.focus} data-flow={s.flow}>
+              <span class="who">{s.who}</span>
+              <span class="what">{s.text}{s.link && <> <a href={s.link.href}>{s.link.label}</a></>}</span>
+            </li>
+          ))}
+        </ol>
+      ))}
+    </div>
+    <p class="honest">미리 적어 둔 시연입니다. 실제 모델을 부르지는 않지만, 답은 이 사이트의 자료 그대로입니다.</p>
+  </div>
+  <div class="route">
+    <FlowSvg nodes={nodes} edges={edges} caption="질문이 계획으로 가고, 계획은 도구를 부르고, 결과는 검증을 거쳐 기억에 남은 뒤 답이 된다." />
+  </div>
+  <p class="unseen" role="status" data-status></p>
+</concierge-desk>
+<script>
+  import '../scripts/concierge-desk';
+</script>

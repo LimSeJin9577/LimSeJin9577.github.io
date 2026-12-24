@@ -1,0 +1,35 @@
+---
+import { photo } from '../lib/photos';
+import Photo from './Photo.astro';
+
+const day = photo('lobby-day');
+const evening = photo('lobby-evening');
+const has = Boolean(day || evening);
+const sizes = '100vw';
+---
+<window-light class:list={['lobby', has ? 'with-photo' : 'with-window']} data-motes-only={has ? '' : undefined}>
+  {has ? (
+    <div class="lobby-photo">
+      {/* 두 장이면 보이는 쪽만 내려받도록 lazy로 둔다. display: none 인 lazy 이미지는 요청되지 않는다. */}
+      {day && evening ? (
+        <Fragment>
+          <Photo photo={day} name="lobby-day" sizes={sizes} hero class="only-day" />
+          <Photo photo={evening} name="lobby-evening" sizes={sizes} hero class="only-evening" />
+        </Fragment>
+      ) : (
+        <Photo photo={(day ?? evening)!} name={day ? 'lobby-day' : 'lobby-evening'} sizes={sizes} hero loading="eager" />
+      )}
+      <canvas aria-hidden="true"></canvas>
+      <button class="wind" type="button" data-wind hidden>바람 멈추기</button>
+    </div>
+  ) : (
+    <div class="alcove">
+      <div class="pane" aria-hidden="true"><canvas></canvas></div>
+      <button class="wind" type="button" data-wind hidden>바람 멈추기</button>
+    </div>
+  )}
+  <div class="welcome"><slot /></div>
+</window-light>
+<script>
+  import '../scripts/window-light';
+</script>

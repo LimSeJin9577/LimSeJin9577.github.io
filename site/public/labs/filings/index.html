@@ -6,11 +6,11 @@
 <title>쇳가루와 자석</title>
 <style>
   :root { color-scheme: light dark; }
-  html, body { height: 100%; margin: 0; background: light-dark(#f8f9f9, #1a2125); overflow: hidden; }
-  body { font: 15px/1.6 system-ui, sans-serif; color: light-dark(#4f5b62, #98a5ac); }
+  html, body { height: 100%; margin: 0; background: light-dark(#fbf6ec, #2b211a); overflow: hidden; }
+  body { font: 15px/1.6 system-ui, sans-serif; color: light-dark(#6a5847, #b9a68c); }
   canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
   canvas:active { cursor: grabbing; }
-  p { position: absolute; left: 1rem; bottom: .6rem; margin: 0; pointer-events: none; }
+  p { position: absolute; left: 0; bottom: 0; padding: .5rem 1rem; background: light-dark(#fbf6ec, #2b211a); margin: 0; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -31,7 +31,7 @@
     w = innerWidth; h = innerHeight;
     canvas.width = w * dpr; canvas.height = h * dpr;
     ctx.scale(dpr, dpr);
-    const ink = dark.matches ? '228,233,235' : '20,25,28';
+    const ink = dark.matches ? '234,220,197' : '77,58,43';
     const gap = 14;
     for (let y = gap / 2; y < h; y += gap) {
       for (let x = gap / 2; x < w; x += gap) {
@@ -50,7 +50,7 @@
       }
     }
     for (const m of magnets) {
-      ctx.fillStyle = m.q > 0 ? (dark.matches ? '#ff7a3d' : '#b03800') : `rgb(${ink})`;
+      ctx.fillStyle = m.q > 0 ? (dark.matches ? '#d9ad68' : '#713a33') : `rgb(${ink})`;
       ctx.beginPath(); ctx.arc(m.x * w, m.y * h, 13, 0, Math.PI * 2); ctx.fill();
     }
   }

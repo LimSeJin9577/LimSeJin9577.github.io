@@ -2,16 +2,14 @@
 import { profile } from '../lib/profile';
 const byId = new Map(profile.projects.map((p) => [p.id, p]));
 ---
-<dl class="skills">
+<dl class="menu">
   {profile.skills.map((s) => (
     <div>
       <dt>{s.name}</dt>
-      <dd>
-        {s.note}
-        {s.evidence.map((id) => byId.get(id)).map((p) => p?.url && (
-          <a class="proof" href={p.url} rel="noopener noreferrer">{p.name}</a>
-        ))}
-      </dd>
+      <dd>{s.note}</dd>
+      {s.evidence.map((id) => byId.get(id)).map((p) => p?.url && (
+        <dd class="proof"><a href={p.url} rel="noopener noreferrer">{p.name}</a></dd>
+      ))}
     </div>
   ))}
 </dl>

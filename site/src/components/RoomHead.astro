@@ -1,0 +1,28 @@
+---
+import type { SlotName } from '../lib/photo-slots';
+import { photo } from '../lib/photos';
+import Emblem from './Emblem.astro';
+import Photo from './Photo.astro';
+
+interface Props {
+  scene: Extract<SlotName, 'library' | 'atelier' | 'guestbook' | 'concierge'>;
+  /** 방 이름. 제목 위에 작게 단다. */
+  room: string;
+  title: string;
+}
+const { scene, room, title } = Astro.props;
+const picture = photo(scene);
+const portrait = scene === 'guestbook' || scene === 'concierge';
+---
+<header class:list={['room-head', picture && (portrait ? 'with-portrait' : 'with-wide')]}>
+  <div class="room-text">
+    {!picture && <Emblem name={scene} />}
+    <p class="sign">{room}</p>
+    <h1>{title}</h1>
+    <slot />
+  </div>
+  {picture && (
+    <Photo photo={picture} name={scene} class="room-photo"
+      sizes={portrait ? '(max-width: 60rem) 88vw, 27rem' : '(max-width: 76rem) 92vw, 70rem'} />
+  )}
+</header>

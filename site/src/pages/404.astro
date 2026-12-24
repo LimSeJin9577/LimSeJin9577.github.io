@@ -1,10 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
+import { rooms } from '../lib/site';
 ---
-<Base title="없는 페이지" noindex>
-  <header class="page-head">
-    <h1>없는 페이지입니다</h1>
-    <p>주소가 바뀌었거나 처음부터 없던 페이지입니다. 예전 블로그의 글 주소도 이제 여기로 옵니다.</p>
-    <ul class="links"><li><a href="/">처음으로</a></li><li><a href="/posts/">글 목록</a></li></ul>
+<Base title="없는 페이지" noindex onward={[rooms.lobby, rooms.library]} onwardTitle="이쪽으로 가시면 됩니다">
+  <header class="room-head">
+    <div class="room-text">
+      <p class="sign">404</p>
+      <h1>여기에는 방이 없습니다</h1>
+      <p>주소가 바뀌었거나 처음부터 없던 페이지입니다. 예전 블로그의 글 주소도 이제 여기로 옵니다.</p>
+    </div>
   </header>
 </Base>

@@ -1,41 +1,48 @@
 ---
 import Projects from '../components/Projects.astro';
+import RoomHead from '../components/RoomHead.astro';
 import Skills from '../components/Skills.astro';
 import Base from '../layouts/Base.astro';
 import { profile } from '../lib/profile';
+import { rooms } from '../lib/site';
 ---
-<Base title="소개" description={`${profile.affiliation}에서 일하는 ${profile.name}의 경력, 기술, 프로젝트입니다.`}>
-  <header class="page-head">
-    <h1>{profile.name} <span lang="en">{profile.nameEn}</span></h1>
+<Base title="소개" description={`${profile.affiliation}에서 일하는 ${profile.name}의 경력, 기술, 프로젝트입니다.`} onward={[rooms.library, rooms.concierge]}>
+  <RoomHead scene="guestbook" room="응접실" title={profile.name}>
+    <p class="roman" lang="en">{profile.nameEn}</p>
     {profile.intro.map((t) => <p>{t}</p>)}
     <ul class="links">{profile.links.map((l) => <li><a href={l.url} rel="me noopener noreferrer">{l.label}</a></li>)}</ul>
-  </header>
+  </RoomHead>
 
-  {profile.career.length > 0 && (
-    <section class="band" id="career">
-      <h2>경력</h2>
-      <ol class="career">
-        {profile.career.map((c) => (
-          <li>
-            <h3>{c.org}</h3>
-            <div>
+  <div class="card">
+    {profile.career.length > 0 && (
+      <section id="career">
+        <h2>경력</h2>
+        <ol class="entries">
+          {profile.career.map((c) => (
+            <li>
+              <h3>{c.org}</h3>
               {(c.role || c.period) && <p class="meta">{[c.role, c.period].filter(Boolean).join(' · ')}</p>}
               {c.summary && <p>{c.summary}</p>}
-              {c.highlights.length > 0 && <ul>{c.highlights.map((h) => <li>{h}</li>)}</ul>}
-            </div>
-          </li>
-        ))}
-      </ol>
+              {c.highlights.length > 0 && <ul class="plain">{c.highlights.map((h) => <li>{h}</li>)}</ul>}
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+    <section id="skills">
+      <h2>할 줄 아는 것</h2>
+      <p class="lead">말로만 적으면 확인할 길이 없어서, 항목마다 근거가 되는 저장소를 붙여 두었습니다.</p>
+      <Skills />
     </section>
-  )}
-
-  <section class="band" id="skills">
-    <h2>할 줄 아는 것</h2>
-    <Skills />
-  </section>
-
-  <section class="band" id="projects">
-    <h2>프로젝트</h2>
-    <Projects projects={profile.projects} />
-  </section>
+    <section id="projects">
+      <h2>만든 것</h2>
+      <Projects projects={profile.projects} />
+    </section>
+    <section id="interests">
+      <h2>관심 있는 것</h2>
+      <dl class="musings">
+        {profile.interests.map((i) => <div><dt>{i.name}</dt><dd>{i.note}</dd></div>)}
+      </dl>
+    </section>
+  </div>
 </Base>

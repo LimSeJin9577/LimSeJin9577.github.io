@@ -5,14 +5,12 @@ interface Props {
 }
 const { projects } = Astro.props;
 ---
-<ul class="projects">
+<ul class="entries">
   {projects.map((p) => (
     <li id={`project-${p.id}`}>
       <h3>{p.url ? <a href={p.url} rel="noopener noreferrer">{p.name}</a> : p.name}</h3>
-      <div>
-        <p>{p.summary}</p>
-        <p class="meta">{[...p.tags, ...(p.team ? [`팀 ${p.team}`] : [])].join(' · ')}</p>
-      </div>
+      <p>{p.summary}</p>
+      <p class="meta">{[...p.tags, ...(p.team ? [`팀 ${p.team}`] : [])].join(' · ')}</p>
     </li>
   ))}
 </ul>

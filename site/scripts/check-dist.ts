@@ -6,13 +6,15 @@
  * - 용량 한도를 넘지 않는다
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, resolve as resolvePath } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import { slots } from '../src/lib/photo-slots.ts';
 import { CSP, site } from '../src/lib/site.ts';
 import { LAB_CSP } from '../src/lib/labs.ts';
 
-const dist = fileURLToPath(new URL('../dist/', import.meta.url));
+const root = fileURLToPath(new URL('..', import.meta.url));
+const dist = `${resolvePath(root, process.env['OUT_DIR'] ?? 'dist')}/`;
 const problems: string[] = [];
 const files = readdirSync(dist, { recursive: true, withFileTypes: true })
   .filter((e) => e.isFile())
@@ -103,6 +105,18 @@ const report: [string, number, number][] = [
 for (const [name, size, limit] of report) {
   console.log(`${name}: ${(size / KB).toFixed(1)} KB / ${limit / KB} KB`);
   if (size > limit) problems.push(`${name} 한도를 넘었습니다`);
+}
+// 사진: 자리마다 정해 둔 한도를 가장 큰 AVIF로 확인한다.
+const avif = files.filter((f) => f.endsWith('.avif'));
+for (const [name, slot] of Object.entries(slots)) {
+  const sizes = avif.filter((f) => f.startsWith(`_astro/${name}.`)).map((f) => statSync(join(dist, f)).size);
+  if (!sizes.length) continue;
+  const largest = Math.max(...sizes);
+  console.log(`사진 ${name}: ${(largest / KB).toFixed(0)} KB / ${slot.maxBytes / KB} KB`);
+  if (largest > slot.maxBytes) problems.push(`사진 ${name} 이(가) 한도를 넘었습니다`);
+}
+for (const f of files.filter((f) => f.startsWith('_astro/') && /\.(?:png|jpe?g|webp|avif)$/.test(f))) {
+  if (statSync(join(dist, f)).size > 900 * KB) problems.push(`${f}: 원본 사진이 그대로 들어간 것 같습니다`);
 }
 const lazy = files.filter((f) => f.endsWith('.js') && f.startsWith('_astro/') && !home.has(f));
 console.log(`나중에 받는 JS: ${lazy.map((f) => `${f} ${(gz(f) / KB).toFixed(1)} KB`).join(', ')}`);

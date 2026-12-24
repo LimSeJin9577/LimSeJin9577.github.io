@@ -10,10 +10,12 @@ nameEn: Lim Se Jin
 handle: LimSeJin9577
 affiliation: 포스코DX
 location: 판교
-tagline: 에이전트가 일하는 구조를 만들고 기록합니다.
+# \n 에서 줄이 바뀐다.
+greeting: "천천히\n둘러보다 가세요"
+tagline: 에이전트가 일하는 구조를 공부하고, 만든 것을 기록합니다.
 intro:
   - 포스코DX에서 일하는 임세진입니다.
-  - 컴퓨터 비전과 생성 모델로 시작해서, 지금은 에이전트 시스템에 관심을 두고 있습니다.
+  - 컴퓨터 비전과 생성 모델에서 시작해, 지금은 에이전트 시스템을 들여다보고 있습니다.
 
 links:
   - label: GitHub
@@ -58,13 +60,13 @@ skills:
 
 interests:
   - name: 에이전트 시스템
-    note: 모델 하나를 더 똑똑하게 만드는 일보다, 계획하고 도구를 쓰고 검증하는 구조에 관심이 있습니다.
+    note: 모델 하나를 더 똑똑하게 만드는 일보다, 계획하고 도구를 쓰고 검증하는 구조 쪽에 마음이 갑니다.
   - name: 생성 모델
     note: 적은 데이터로 원하는 스타일을 얻는 파인튜닝을 재미있게 봅니다.
   - name: 컴퓨터 비전
     note: 이미지에서 무엇을 읽어낼 수 있는지가 출발점이었습니다.
 
-# featured: true 인 항목이 첫 화면에 나온다. team은 팀 저장소일 때만 적는다.
+# featured: true 인 항목이 첫 화면에 액자로 걸린다. team은 팀 저장소일 때만 적는다.
 projects:
   - id: lego-diffusion
     name: Lego-Diffusion

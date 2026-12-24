@@ -1,0 +1,31 @@
+---
+import type { Room } from '../lib/site';
+interface Props {
+  rooms: Room[];
+  title?: string;
+}
+const { rooms, title = '이어서 둘러보기' } = Astro.props;
+---
+<nav class="onward" aria-labelledby="onward">
+  <h2 class="sign" id="onward">{title}</h2>
+  <ul>
+    {rooms.map((r) => (
+      <li>
+        <a href={r.href}>
+          <svg class="door" viewBox="0 0 120 170" width="120" height="170" aria-hidden="true">
+            <path class="glow" d="M10 169V60a50 50 0 0 1 100 0v109Z" />
+            <path class="leaf" d="M10 169V60a50 50 0 0 1 50-50 50 50 0 0 1 22 5v139l-72 15Z" />
+            <path class="panel" d="M22 146V62a38 38 0 0 1 48-36v110Z" />
+            <circle class="knob" cx="74" cy="98" r="2.6" />
+            <path class="frame" d="M10 169V60a50 50 0 0 1 100 0v109" />
+          </svg>
+          <span>
+            <small>{r.kind}</small>
+            <strong>{r.name}</strong>
+            <em>{r.text}</em>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>

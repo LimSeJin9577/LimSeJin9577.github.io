@@ -4,7 +4,7 @@ version = "1.0.0"
 edition = "2024"
 license = "MIT"
 publish = false
-description = "Agent graph simulation and WebGL2 renderer for limsejin9577.github.io"
+description = "Curtain and light simulation with a WebGL2 renderer for limsejin9577.github.io"
 
 [lib]
 crate-type = ["cdylib", "rlib"]
@@ -22,6 +22,7 @@ web-sys = { version = "=0.3.107", features = [
   "WebGlBuffer",
   "WebGlProgram",
   "WebGlShader",
+  "WebGlTexture",
   "WebGlUniformLocation",
   "WebGlVertexArrayObject",
 ] }

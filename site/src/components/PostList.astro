@@ -1,20 +1,16 @@
 ---
-import { formatDate, isoDate, type Post } from '../lib/content';
+import { formatDate, isoDate, readingMinutes, type Post } from '../lib/content';
 interface Props {
   posts: Post[];
-  level?: 2 | 3;
 }
-const { posts, level = 2 } = Astro.props;
-const Heading = `h${level}` as const;
+const { posts } = Astro.props;
 ---
-<ul class="posts">
+<ul class="entries posts">
   {posts.map((p) => (
     <li>
-      <a href={`/posts/${p.id}/`}>
-        <Heading>{p.data.title}{p.data.draft && <span class="draft">초안</span>}</Heading>
-        <p>{p.data.description}</p>
-      </a>
-      <time datetime={isoDate(p.data.date)}>{formatDate(p.data.date)}</time>
+      <h2><a href={`/posts/${p.id}/`}>{p.data.title}</a>{p.data.draft && <span class="draft">초안</span>}</h2>
+      <p>{p.data.description}</p>
+      <p class="meta"><time datetime={isoDate(p.data.date)}>{formatDate(p.data.date)}</time> · {readingMinutes(p.body ?? '')}분</p>
     </li>
   ))}
 </ul>

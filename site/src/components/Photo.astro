@@ -1,0 +1,35 @@
+---
+import { Picture } from 'astro:assets';
+import type { Photo } from '../lib/photos';
+import { slots, type SlotName } from '../lib/photo-slots';
+
+interface Props {
+  photo: Photo;
+  name: SlotName;
+  sizes: string;
+  /** 첫 화면에 바로 보이는 사진 */
+  hero?: boolean;
+  loading?: 'eager' | 'lazy';
+  class?: string;
+}
+const { photo, name, sizes, hero = false, loading = 'lazy', class: className } = Astro.props;
+const { src, quality } = photo;
+const fitting = slots[name].widths.filter((w) => w <= src.width);
+const widths = fitting.length ? fitting : [src.width];
+const largest = widths.at(-1)!;
+---
+<Picture
+  src={src}
+  formats={['avif', 'webp']}
+  fallbackFormat="jpg"
+  widths={widths}
+  width={largest}
+  height={Math.round((largest * src.height) / src.width)}
+  sizes={sizes}
+  quality={quality}
+  alt={slots[name].alt}
+  loading={loading}
+  decoding="async"
+  fetchpriority={hero ? 'high' : undefined}
+  class={className}
+/>

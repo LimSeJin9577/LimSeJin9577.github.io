@@ -13,6 +13,8 @@ const schema = z.strictObject({
   handle: text,
   affiliation: text,
   location: text,
+  /** 로비에서 처음 보이는 인사말 */
+  greeting: text,
   tagline: text,
   intro: z.array(text).min(1),
   links: z.array(z.strictObject({ label: text, url: httpsUrl })),

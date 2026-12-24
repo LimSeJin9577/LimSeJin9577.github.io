@@ -58,6 +58,14 @@ jobs:
       - run: npm run check
       - run: npm run build
 
+      # 브라우저 검사는 풀 리퀘스트(Dependabot 포함)에서만 돈다. 애니메이션과 스크롤 타이밍을 보는
+      # 검사라 느린 러너에서 흔들릴 수 있는데, 그 때문에 글 하나 올리는 일이 막히면 안 된다.
+      - name: Browser tests
+        if: github.event_name == 'pull_request'
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:browser
+
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
