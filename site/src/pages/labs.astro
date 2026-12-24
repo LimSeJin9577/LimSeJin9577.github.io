@@ -1,0 +1,20 @@
+---
+import Lab from '../components/Lab.astro';
+import Base from '../layouts/Base.astro';
+import { formatDate, getLabs, isoDate } from '../lib/content';
+const labs = await getLabs();
+---
+<Base title="랩" description="글로 쓰기 애매한 것들을 직접 만져볼 수 있게 만든 작은 실험입니다.">
+  <header class="page-head">
+    <h1>랩</h1>
+    <p>글로 쓰기 애매한 것들을 직접 만져볼 수 있게 만들었습니다. 각각 사이트와 분리된 샌드박스 안에서 돕니다.</p>
+  </header>
+  {labs.length === 0 && <p class="band solo">아직 올린 랩이 없습니다.</p>}
+  {labs.map((lab) => (
+    <section class="lab-entry" id={lab.id}>
+      <h2>{lab.data.title}{lab.data.draft && <span class="draft">초안</span>}</h2>
+      <p class="meta"><time datetime={isoDate(lab.data.date)}>{formatDate(lab.data.date)}</time></p>
+      <Lab id={lab.id} />
+    </section>
+  ))}
+</Base>

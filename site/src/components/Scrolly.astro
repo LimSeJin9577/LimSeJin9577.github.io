@@ -1,0 +1,16 @@
+---
+import type { FlowEdge, FlowNode } from '../lib/flow';
+import FlowSvg from './FlowSvg.astro';
+interface Props {
+  nodes: FlowNode[];
+  edges: FlowEdge[];
+  caption: string;
+}
+---
+<step-scene class="scrolly">
+  <div class="scene"><FlowSvg {...Astro.props} /></div>
+  <div class="steps"><slot /></div>
+</step-scene>
+<script>
+  import '../scripts/step-scene';
+</script>

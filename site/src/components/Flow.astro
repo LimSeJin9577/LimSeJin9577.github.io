@@ -1,0 +1,14 @@
+---
+import type { FlowEdge, FlowNode } from '../lib/flow';
+import FlowSvg from './FlowSvg.astro';
+interface Props {
+  nodes: FlowNode[];
+  edges: FlowEdge[];
+  /** 그림 아래 설명. 스크린 리더와 마크다운 원문에도 이 문장이 들어간다. */
+  caption: string;
+}
+---
+<figure class="flow">
+  <FlowSvg {...Astro.props} />
+  <figcaption>{Astro.props.caption}</figcaption>
+</figure>

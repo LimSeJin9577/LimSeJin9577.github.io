@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>쇳가루와 자석</title>
+<style>
+  :root { color-scheme: light dark; }
+  html, body { height: 100%; margin: 0; background: light-dark(#f8f9f9, #1a2125); overflow: hidden; }
+  body { font: 15px/1.6 system-ui, sans-serif; color: light-dark(#4f5b62, #98a5ac); }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  p { position: absolute; left: 1rem; bottom: .6rem; margin: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas tabindex="0" role="img" aria-label="자석 두 개와 그 주위로 늘어선 쇳가루. 화살표 키로 첫 번째 자석을 옮길 수 있다."></canvas>
+<p>자석을 끌거나, 그림을 누른 뒤 화살표 키를 써보세요.</p>
+<script>
+(() => {
+  const canvas = document.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  const dark = matchMedia('(prefers-color-scheme: dark)');
+  // 위치는 화면 크기에 대한 비율로 둔다.
+  const magnets = [{ x: 0.32, y: 0.5, q: 1 }, { x: 0.68, y: 0.5, q: -1 }];
+  let w = 1, h = 1, held = null, queued = false;
+
+  function draw() {
+    queued = false;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    w = innerWidth; h = innerHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    ctx.scale(dpr, dpr);
+    const ink = dark.matches ? '228,233,235' : '20,25,28';
+    const gap = 14;
+    for (let y = gap / 2; y < h; y += gap) {
+      for (let x = gap / 2; x < w; x += gap) {
+        let fx = 0, fy = 0;
+        for (const m of magnets) {
+          const dx = x - m.x * w, dy = y - m.y * h, d = dx * dx + dy * dy + 200;
+          fx += m.q * dx / d; fy += m.q * dy / d;
+        }
+        const f = Math.hypot(fx, fy) || 1e-6, s = Math.min(f * 70, 1);
+        const len = 2 + 4 * s;
+        ctx.strokeStyle = `rgba(${ink},${0.15 + 0.6 * s})`;
+        ctx.beginPath();
+        ctx.moveTo(x - fx / f * len, y - fy / f * len);
+        ctx.lineTo(x + fx / f * len, y + fy / f * len);
+        ctx.stroke();
+      }
+    }
+    for (const m of magnets) {
+      ctx.fillStyle = m.q > 0 ? (dark.matches ? '#ff7a3d' : '#b03800') : `rgb(${ink})`;
+      ctx.beginPath(); ctx.arc(m.x * w, m.y * h, 13, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
+  const clamp = (v) => Math.min(Math.max(v, 0.03), 0.97);
+
+  canvas.addEventListener('pointerdown', (e) => {
+    const near = magnets.map((m) => Math.hypot(e.clientX - m.x * w, e.clientY - m.y * h));
+    const i = near[0] < near[1] ? 0 : 1;
+    if (near[i] < 40) { held = magnets[i]; canvas.setPointerCapture(e.pointerId); }
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!held) return;
+    held.x = clamp(e.clientX / w); held.y = clamp(e.clientY / h); redraw();
+  });
+  for (const t of ['pointerup', 'pointercancel']) canvas.addEventListener(t, () => { held = null; });
+  canvas.addEventListener('keydown', (e) => {
+    const move = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (!move) return;
+    e.preventDefault();
+    magnets[0].x = clamp(magnets[0].x + move[0] * 0.02);
+    magnets[0].y = clamp(magnets[0].y + move[1] * 0.02);
+    redraw();
+  });
+  addEventListener('resize', redraw);
+  dark.addEventListener('change', redraw);
+  draw();
+})();
+</script>
+</body>
+</html>

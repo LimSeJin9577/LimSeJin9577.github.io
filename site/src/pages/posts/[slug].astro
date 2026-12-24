@@ -1,0 +1,53 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Bars from '../../components/Bars.astro';
+import Callout from '../../components/Callout.astro';
+import Flow from '../../components/Flow.astro';
+import Lab from '../../components/Lab.astro';
+import Scrolly from '../../components/Scrolly.astro';
+import Step from '../../components/Step.astro';
+import Base from '../../layouts/Base.astro';
+import { formatDate, getPosts, isoDate, readingMinutes, type Post } from '../../lib/content';
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  post: Post;
+  newer?: Post;
+  older?: Post;
+}
+const { post, newer, older } = Astro.props;
+const { Content } = await render(post);
+const { title, description, date, updated, tags, draft } = post.data;
+const markdown = `/posts/${post.id}.md`;
+// 글에서 import 없이 바로 쓸 수 있는 컴포넌트
+const components = { Bars, Callout, Flow, Lab, Scrolly, Step };
+---
+<Base title={title} description={description} type="article" markdown={draft ? undefined : markdown}>
+  <div class="progress" aria-hidden="true"></div>
+  <article class="post">
+    <header class="page-head">
+      <h1>{title}{draft && <span class="draft">초안</span>}</h1>
+      <p>{description}</p>
+      <p class="meta">
+        <time datetime={isoDate(date)}>{formatDate(date)}</time>
+        {updated && <> · <time datetime={isoDate(updated)}>{formatDate(updated)}</time> 고침</>}
+        · {readingMinutes(post.body ?? '')}분
+        {tags.length > 0 && <> · {tags.join(', ')}</>}
+        {!draft && <> · <a href={markdown}>마크다운 원문</a></>}
+      </p>
+    </header>
+    <div class="prose"><Content components={components} /></div>
+  </article>
+  <nav class="siblings" aria-label="다른 글">
+    {older && <a href={`/posts/${older.id}/`} rel="prev"><span>이전 글</span>{older.data.title}</a>}
+    {newer && <a href={`/posts/${newer.id}/`} rel="next"><span>다음 글</span>{newer.data.title}</a>}
+  </nav>
+</Base>

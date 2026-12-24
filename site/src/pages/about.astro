@@ -1,0 +1,41 @@
+---
+import Projects from '../components/Projects.astro';
+import Skills from '../components/Skills.astro';
+import Base from '../layouts/Base.astro';
+import { profile } from '../lib/profile';
+---
+<Base title="소개" description={`${profile.affiliation}에서 일하는 ${profile.name}의 경력, 기술, 프로젝트입니다.`}>
+  <header class="page-head">
+    <h1>{profile.name} <span lang="en">{profile.nameEn}</span></h1>
+    {profile.intro.map((t) => <p>{t}</p>)}
+    <ul class="links">{profile.links.map((l) => <li><a href={l.url} rel="me noopener noreferrer">{l.label}</a></li>)}</ul>
+  </header>
+
+  {profile.career.length > 0 && (
+    <section class="band" id="career">
+      <h2>경력</h2>
+      <ol class="career">
+        {profile.career.map((c) => (
+          <li>
+            <h3>{c.org}</h3>
+            <div>
+              {(c.role || c.period) && <p class="meta">{[c.role, c.period].filter(Boolean).join(' · ')}</p>}
+              {c.summary && <p>{c.summary}</p>}
+              {c.highlights.length > 0 && <ul>{c.highlights.map((h) => <li>{h}</li>)}</ul>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+
+  <section class="band" id="skills">
+    <h2>할 줄 아는 것</h2>
+    <Skills />
+  </section>
+
+  <section class="band" id="projects">
+    <h2>프로젝트</h2>
+    <Projects projects={profile.projects} />
+  </section>
+</Base>

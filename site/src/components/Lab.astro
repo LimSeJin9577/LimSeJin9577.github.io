@@ -1,0 +1,19 @@
+---
+import { getEntry } from 'astro:content';
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+const lab = await getEntry('labs', id);
+if (!lab) throw new Error(`<Lab id="${id}">: src/content/labs/${id}.yaml 이 없습니다`);
+---
+<figure class="lab">
+  <iframe
+    class={lab.data.height}
+    src={`/labs/${id}/index.html`}
+    title={lab.data.title}
+    sandbox="allow-scripts"
+    loading="lazy"
+    referrerpolicy="no-referrer"></iframe>
+  <figcaption>{lab.data.description}</figcaption>
+</figure>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://limsejin9577.github.io/sitemap-index.xml

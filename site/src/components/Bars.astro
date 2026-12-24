@@ -1,0 +1,34 @@
+---
+interface Item {
+  label: string;
+  value: number;
+  /** 넘으면 안 되는 값. 있으면 막대 위에 선으로 표시한다. */
+  limit?: number;
+}
+interface Props {
+  items: Item[];
+  unit: string;
+  caption: string;
+}
+const { items, unit, caption } = Astro.props;
+if (!items.length || items.some((i) => !(i.value >= 0))) throw new Error('<Bars>의 value는 0 이상의 숫자여야 합니다');
+const top = Math.max(...items.flatMap((i) => [i.value, i.limit ?? 0]), Number.EPSILON);
+const pct = (v: number) => `${((v / top) * 100).toFixed(2)}%`;
+---
+<figure class="bars">
+  <dl>
+    {items.map((i) => (
+      <div>
+        <dt>{i.label}</dt>
+        <dd>
+          <span>{i.value.toLocaleString('ko-KR')} {unit}{i.limit !== undefined && <small> / 한도 {i.limit.toLocaleString('ko-KR')} {unit}</small>}</span>
+          <svg width="100%" height="12" aria-hidden="true">
+            <rect class="bar" x="0" y="2" width={pct(i.value)} height="8" rx="2" />
+            {i.limit !== undefined && <line x1={pct(i.limit * 0.998)} x2={pct(i.limit * 0.998)} y1="0" y2="12" />}
+          </svg>
+        </dd>
+      </div>
+    ))}
+  </dl>
+  <figcaption>{caption}</figcaption>
+</figure>

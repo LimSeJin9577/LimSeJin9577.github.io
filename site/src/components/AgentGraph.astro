@@ -1,0 +1,54 @@
+---
+import { toPayload } from '../lib/graph';
+import type { Graph } from '../scripts/graph/types';
+
+interface Props {
+  graph: Graph;
+  /** 이 그림이 무엇인지 스크린 리더에 알려주는 이름 */
+  label: string;
+  ask: string;
+}
+const { graph, label, ask } = Astro.props;
+---
+<agent-graph class="graph" data-graph={JSON.stringify(toPayload(graph))}>
+  <canvas aria-hidden="true"></canvas>
+  <div class="graph-text">
+    <slot />
+    <section class="console" aria-label="에이전트 시뮬레이션">
+      <p class="ask" id="graph-ask">{ask}</p>
+      <div class="asks" role="group" aria-labelledby="graph-ask">
+        {graph.tasks.map((t, i) => (
+          <button type="button" data-task={i} aria-pressed={i === 0 ? 'true' : 'false'}>{t.label}</button>
+        ))}
+      </div>
+      <div class="logs">
+        {graph.tasks.map((t, i) => (
+          <ol data-log={i} hidden={i !== 0}>
+            {t.steps.map((s) => (
+              <li data-on>
+                <span class="who">{s.who}</span>
+                <span class="what">{s.text}{s.link && <> <a href={s.link.href}>{s.link.label}</a></>}</span>
+              </li>
+            ))}
+          </ol>
+        ))}
+      </div>
+      <p class="honest">미리 짜둔 시뮬레이션입니다. 실제 모델을 호출하지 않습니다.</p>
+    </section>
+  </div>
+  <div class="stage" data-stage>
+    <ul aria-label={label}>
+      {graph.nodes.map((n, i) => (
+        <li data-node={i} class={n.core ? 'core' : 'leaf'}>
+          {n.href
+            ? <a href={n.href}>{n.label}</a>
+            : <button type="button" data-text={n.note}>{n.label}</button>}
+        </li>
+      ))}
+    </ul>
+    <p class="note" role="status" data-note></p>
+  </div>
+</agent-graph>
+<script>
+  import '../scripts/agent-graph';
+</script>

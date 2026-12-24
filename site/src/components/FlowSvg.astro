@@ -1,0 +1,31 @@
+---
+import { layoutFlow, type FlowEdge, type FlowNode } from '../lib/flow';
+interface Props {
+  nodes: FlowNode[];
+  edges: FlowEdge[];
+  caption: string;
+}
+const { nodes, edges, caption } = Astro.props;
+const { boxes, paths, viewBox, width } = layoutFlow(nodes, edges);
+// 화살표 모양은 문서에서 하나만 있으면 되지만, 그림마다 따로 둬야 순서에 상관없이 안전하다.
+const marker = `arrow-${boxes.map((b) => b.id).join('-').replace(/[^a-zA-Z0-9-]/g, '')}`;
+---
+<svg class="flow-svg" viewBox={viewBox} width={width} role="img" aria-label={caption}>
+  <defs>
+    <marker id={marker} viewBox="0 0 8 8" refX="5" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1 6 4 1 7" fill="none" stroke="context-stroke" stroke-width="1.4" />
+    </marker>
+  </defs>
+  {paths.map((p, i) => (
+    <g class="edge" data-edge={p.id}>
+      <path class="wire" d={p.d} marker-end={`url(#${marker})`} />
+      <path class={`pulse p${i % 8}`} d={p.d} pathLength="1" />
+    </g>
+  ))}
+  {boxes.map((b) => (
+    <g class="box" data-id={b.id}>
+      <rect x={b.cx - b.w / 2} y={b.cy - b.h / 2} width={b.w} height={b.h} rx="9" />
+      <text x={b.cx} y={b.cy} text-anchor="middle" dominant-baseline="central">{b.label}</text>
+    </g>
+  ))}
+</svg>

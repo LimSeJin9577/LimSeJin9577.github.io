@@ -1,0 +1,16 @@
+# build output
+dist/
+.astro/
+src/generated/
+engine/target/
+
+# dependencies
+node_modules/
+
+# local
+.env
+.env.*
+.DS_Store
+.idea/
+.vscode/
+*.log

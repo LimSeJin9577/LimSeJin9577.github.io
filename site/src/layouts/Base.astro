@@ -1,0 +1,73 @@
+---
+import '../styles/global.css';
+import sans400 from '../generated/fonts/sans-400.woff2?url';
+import sans600 from '../generated/fonts/sans-600.woff2?url';
+import { CSP, nav, site } from '../lib/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  type?: 'website' | 'article';
+  /** 같은 내용의 마크다운 주소 */
+  markdown?: string;
+  noindex?: boolean;
+}
+const { title, description = site.description, type = 'website', markdown, noindex = false } = Astro.props;
+const fullTitle = title ? `${title} | ${site.title}` : `${site.title} | 에이전트 시스템과 기록`;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const here = (href: string) => Astro.url.pathname.startsWith(href.replace(/\/$/, ''));
+---
+<!doctype html>
+<html lang="ko" data-site-page>
+  <head>
+    <meta charset="utf-8" />
+    {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={CSP} />}
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:image" content={`${site.url}/og.png`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline src="/theme.js"></script>
+    <link rel="preload" href={sans400} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sans600} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={site.title} href="/rss.xml" />
+    {markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">본문으로 건너뛰기</a>
+    <header class="top">
+      <a class="brand" href="/">임세진</a>
+      <nav aria-label="주 메뉴">
+        {nav.map((n) => <a href={n.href} aria-current={here(n.href) ? 'page' : undefined}>{n.label}</a>)}
+      </nav>
+      <button class="theme" type="button" data-theme-toggle hidden aria-label="밝은 화면과 어두운 화면 전환">
+        <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+          <circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5" />
+          <path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor" />
+        </svg>
+      </button>
+    </header>
+    <main id="main" tabindex="-1"><slot /></main>
+    <footer class="bottom">
+      <p>임세진. 쿠키도 분석 도구도 쓰지 않습니다.</p>
+      <ul>
+        <li><a href="https://github.com/LimSeJin9577" rel="noopener noreferrer">GitHub</a></li>
+        <li><a href="/rss.xml">RSS</a></li>
+        <li><a href="/llms.txt">llms.txt</a></li>
+      </ul>
+    </footer>
+    <script>
+      import '../scripts/theme-toggle';
+    </script>
+  </body>
+</html>

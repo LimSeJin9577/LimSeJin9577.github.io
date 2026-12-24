@@ -1,0 +1,14 @@
+---
+interface Props {
+  title: string;
+  /** 켤 노드 id. 여러 개면 띄어 쓴다. 예: "planner tools" */
+  focus?: string;
+  /** 켤 연결선. 예: "user>planner planner>tools" */
+  flow?: string;
+}
+const { title, focus = '', flow = '' } = Astro.props;
+---
+<section class="step" data-focus={focus} data-flow={flow}>
+  <h3>{title}</h3>
+  <slot />
+</section>
